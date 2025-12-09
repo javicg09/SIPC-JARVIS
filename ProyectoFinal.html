@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entregable UX: Proyecto Jarvis</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Mermaid JS -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; scroll-behavior: smooth; }
+        
+        /* ESTILOS GENERALES (Formato Reporte) */
+        .section-header { margin-top: 4rem; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+        .section-card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); padding: 2rem; margin-bottom: 3rem; border-top: 6px solid #2563eb; }
+        h2 { color: #0f172a; font-weight: 800; font-size: 1.5rem; display: flex; align-items: center; margin-bottom: 1.5rem; }
+        .phase-badge { background-color: #1e293b; color: white; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; text-transform: uppercase; margin-right: 1rem; letter-spacing: 1px; }
+        
+        /* NAV STICKY */
+        .nav-sticky { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,0.95); backdrop-filter: blur(5px); border-bottom: 1px solid #e2e8f0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        /* TABLAS GENERALES */
+        .data-table th { background-color: #f1f5f9; color: #334155; text-align: left; padding: 12px; font-weight: 700; border-bottom: 2px solid #cbd5e1; }
+        .data-table td { border-bottom: 1px solid #e2e8f0; padding: 12px; vertical-align: top; }
+        
+        /* FASE 1: CANVAS GRID */
+        .canvas-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 3px solid #334155; background-color: white; border-radius: 8px; overflow: hidden; }
+        .canvas-box { position: relative; padding: 1.5rem; min-height: 220px; border: 1px solid #cbd5e1; }
+        .bg-number { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 6rem; font-weight: 800; color: #f1f5f9; z-index: 0; user-select: none; }
+        .content-layer { position: relative; z-index: 10; }
+        .col-left { display: flex; flex-direction: column; border-right: 3px solid #334155; }
+        .col-center { border-right: 3px solid #334155; }
+        .col-right { display: flex; flex-direction: column; }
+        .box-top { border-bottom: 3px solid #334155; flex: 1; }
+        .box-bottom { flex: 1; }
+        .row-bottom { display: grid; grid-template-columns: 2fr 1fr 1fr; border-top: 3px solid #334155; background: white; border-radius: 8px; margin-top: -3px; border: 3px solid #334155; border-top: none; }
+        .bottom-box { padding: 1.5rem; border-right: 3px solid #334155; position: relative; }
+        .bottom-box:last-child { border-right: none; }
+
+        /* FASE 2: ESTILOS VISUALES ESPECÍFICOS */
+        .persona-card { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; transition: transform 0.2s; background: white; }
+        .persona-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .persona-header { height: 100px; position: relative; }
+        .persona-avatar { width: 80px; height: 80px; border-radius: 50%; border: 4px solid white; position: absolute; bottom: -40px; left: 20px; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+
+        /* User Journey Visual (Newcomer Nelson Style) */
+        .flow-container { border: 2px solid #000; border-radius: 8px; overflow: hidden; font-family: 'Inter', sans-serif; background: #e0f2fe; margin-bottom: 2rem; }
+        .flow-header { background: white; padding: 1.5rem; border-bottom: 2px solid #000; display: flex; align-items: flex-start; gap: 1.5rem; }
+        .flow-avatar { width: 60px; height: 60px; border-radius: 50%; background: #bfdbfe; border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-size: 2rem; flex-shrink: 0; }
+        .flow-stages { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 2px solid #000; }
+        .flow-stage { padding: 0.5rem; text-align: center; font-weight: 800; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em; color: white; background: #3b82f6; border-right: 2px solid #000; display: flex; align-items: center; justify-content: center; min-height: 40px;}
+        .flow-stage:last-child { border-right: none; }
+        .flow-content { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; background: #bfdbfe; }
+        .flow-column { padding: 1rem; border-right: 2px solid #000; min-height: 280px; position: relative; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+        .flow-column:last-child { border-right: none; }
+        .flow-wave { position: absolute; top: 50%; left: 0; right: 0; height: 4px; background: #000; z-index: 0; transform: translateY(-50%); border-radius: 2px; }
+        .flow-item { z-index: 10; background: white; border: 2px solid #000; border-radius: 8px; padding: 0.5rem; text-align: center; font-size: 0.75rem; width: 100%; max-width: 140px; box-shadow: 2px 2px 0px rgba(0,0,0,1); }
+        .flow-bubble { z-index: 10; background: white; border: 2px solid #000; border-radius: 20px; padding: 0.5rem 1rem; font-size: 0.7rem; position: relative; max-width: 140px; text-align: center; margin-bottom: 0.5rem; font-style: italic; }
+        .flow-bubble::after { content: ''; position: absolute; bottom: -6px; left: 50%; width: 10px; height: 10px; background: white; border-bottom: 2px solid #000; border-right: 2px solid #000; transform: translateX(-50%) rotate(45deg); }
+        .flow-icon { font-size: 1.25rem; margin-bottom: 0.25rem; color: #2563eb; }
+        .flow-risk { margin-top: auto; z-index: 10; font-size: 0.65rem; background: #fecaca; color: #991b1b; padding: 4px; border: 1px solid #991b1b; border-radius: 4px; text-align: center; width: 100%; }
+
+        /* FASE 3: ESTILOS TÉCNICOS */
+        .tech-box { background: #1e293b; color: white; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; position: relative; overflow: hidden; }
+        .tech-box::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #3b82f6; }
+        .tech-label { text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; color: #94a3b8; margin-bottom: 0.5rem; display: block; }
+        
+        .micro-schema { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem; }
+        .micro-node { background: white; border: 2px solid #e2e8f0; padding: 1rem; border-radius: 8px; text-align: center; position: relative; }
+        .micro-node h4 { color: #2563eb; font-weight: 800; font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase; }
+        .micro-node p { font-size: 0.8rem; color: #64748b; line-height: 1.4; }
+        .arrow-right { position: absolute; top: 50%; right: -20px; transform: translateY(-50%); font-size: 1.5rem; color: #cbd5e1; z-index: 10; }
+
+        /* Mermaid Styles */
+        .mermaid { display: flex; justify-content: center; width: 100%; }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="bg-slate-900 text-white p-6 pb-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-blue-400">Jarvis Museum Guide</h1>
+                    <div class="mt-4 pt-4 border-t border-slate-700 text-sm text-slate-300">
+                        <span class="font-semibold text-slate-400 uppercase text-xs tracking-wider block mb-1">Equipo de Proyecto:</span>
+                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1">
+                            <li><i class="fas fa-user-circle mr-2 text-blue-500"></i>Javier Sosa del Rosario</li>
+                            <li><i class="fas fa-user-circle mr-2 text-blue-500"></i>Ludovica Valzelli</li>
+                            <li><i class="fas fa-user-circle mr-2 text-blue-500"></i>Francisco Javier Cañas González</li>
+                            <li><i class="fas fa-user-circle mr-2 text-blue-500"></i>Antonio Martínez Alemán</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="text-right text-sm text-slate-400 mt-4 md:mt-0 bg-slate-800 p-3 rounded-lg border border-slate-700">
+                    <p class="font-bold text-white text-lg">Progreso: 100%</p>
+                    <p>Sprint 1 (Research) + Sprint 2 (Definition) + Sprint 3 (Prototyping)</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- STICKY NAV -->
+    <div class="nav-sticky py-3">
+        <div class="max-w-7xl mx-auto px-4 flex space-x-6 overflow-x-auto text-sm font-semibold text-slate-600 whitespace-nowrap scrollbar-hide">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest pt-1">Fase 1:</span>
+            <a href="#1.1" class="hover:text-blue-600 transition">OST</a>
+            <a href="#1.2" class="hover:text-blue-600 transition">FuturUX</a>
+            <a href="#1.3" class="hover:text-blue-600 transition">Canvas</a>
+            
+            <div class="border-l border-slate-300 mx-2 h-4 self-center"></div>
+            
+            <span class="text-xs font-bold text-blue-500 uppercase tracking-widest pt-1">Fase 2:</span>
+            <a href="#2.1" class="hover:text-blue-600 transition">Personas</a>
+            <a href="#2.2" class="hover:text-blue-600 transition">Journeys</a>
+            <a href="#2.3" class="hover:text-blue-600 transition">Requisitos</a>
+            <a href="#2.6" class="hover:text-blue-600 transition">HEART</a>
+
+            <div class="border-l border-slate-300 mx-2 h-4 self-center"></div>
+
+            <span class="text-xs font-bold text-indigo-500 uppercase tracking-widest pt-1">Fase 3:</span>
+            <a href="#3.1" class="hover:text-indigo-600 transition">MVP Técnico</a>
+            <a href="#3.2" class="hover:text-indigo-600 transition">Microinteracciones</a>
+            <a href="#3.3" class="hover:text-indigo-600 transition">Iteración</a>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 py-6">
+
+        <!-- ==========================================
+             FASE 1: DISCOVERY (COMPLETA)
+             ========================================== -->
+        <div class="section-header">
+            <h2 class="text-2xl text-slate-800"><span class="phase-badge">Fase 1</span> Discovery & Research</h2>
+        </div>
+
+        <!-- 1.1 OST -->
+        <section id="1.1" class="section-card">
+            <h2><span class="bg-blue-100 text-blue-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">1.1</span> Opportunity Solution Tree</h2>
+            <div class="bg-slate-50 p-6 rounded-lg border border-slate-200 overflow-x-auto shadow-inner">
+                <div class="mermaid">
+                    graph TD
+                    classDef default font-size:14px,padding:10px;
+                    classDef outcome fill:#fce7f3,stroke:#db2777,stroke-width:3px,font-weight:bold,font-size:16px;
+                    classDef parentOpp fill:#dbeafe,stroke:#2563eb,stroke-width:2px,font-weight:bold;
+                    classDef childOpp fill:#eff6ff,stroke:#60a5fa,stroke-width:1px,stroke-dasharray: 5 5;
+                    classDef sol fill:#dcfce7,stroke:#16a34a,stroke-width:2px;
+                    classDef exp fill:#fef9c3,stroke:#ca8a04,stroke-width:1px,font-style:italic;
+
+                    Outcome[Outcome: Maximizar Engagement y Comprensión]:::outcome
+                    
+                    Outcome --> Opp1(Opp: No entiendo el contenido):::parentOpp
+                        Opp1 --> Child1a("Lenguaje muy técnico"):::childOpp
+                        Child1a --> Sol1[Sol: Jarvis Context Shifter]:::sol
+                        Sol1 --> Exp1(Exp: Test A/B de Copy):::exp
+
+                        Opp1 --> Child1b("Me cuesta leer"):::childOpp
+                        Child1b --> Sol2[Sol: Voz Bidireccional]:::sol
+                        Sol2 --> Exp2(Exp: 'Mago de Oz'):::exp
+                    
+                    Outcome --> Opp2(Opp: Me agobio / No tengo tiempo):::parentOpp
+                        Opp2 --> Child2a("No sé priorizar"):::childOpp
+                        Child2a --> Sol3[Sol: Rutas Time-Boxing]:::sol
+                        Sol3 --> Exp3(Exp: Fake Door):::exp
+
+                        Opp2 --> Child2b("Me pierdo"):::childOpp
+                        Child2b --> Sol4[Sol: AR Wayfinding]:::sol
+                        Sol4 --> Exp4(Exp: Prototipo Papel):::exp
+
+                    Outcome --> Opp3(Opp: La visita es fría):::parentOpp
+                        Opp3 --> Child3a("Me aburro"):::childOpp
+                        Child3a --> Sol5[Sol: Personalidad Adaptativa]:::sol
+                </div>
+            </div>
+        </section>
+
+        <!-- 1.2 FUTURUX -->
+        <section id="1.2" class="section-card border-t-purple-500">
+            <h2><span class="bg-purple-100 text-purple-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">1.2</span> Integración FuturX + Tecnológico</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full data-table text-sm">
+                    <thead>
+                        <tr>
+                            <th class="w-1/4">Tecnología FuturUX<br><span class="font-normal text-xs">(Inspiración)</span></th>
+                            <th class="w-1/4">Equivalencia Real<br><span class="font-normal text-xs">(Benchmarking)</span></th>
+                            <th class="w-1/4">Oportunidad UX<br><span class="font-normal text-xs">(Valor)</span></th>
+                            <th class="w-1/4">Riesgos Éticos<br><span class="font-normal text-xs">(ADC Toolkit)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="font-bold text-purple-900">IA Consciente (J.A.R.V.I.S)</td>
+                            <td><strong>LLMs Multimodales</strong><br>(GPT-4o / Gemini) + TTS.</td>
+                            <td><strong>"Nivelador de Contexto":</strong> Adaptar el tono automáticamente.</td>
+                            <td class="text-red-700 bg-red-50"><strong>Alucinaciones:</strong> Inventar datos históricos.<br><strong>Antropomorfismo:</strong> Exceso de confianza.</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold text-purple-900">Hologramas HUD</td>
+                            <td><strong>Mobile AR</strong><br>(ARCore/ARKit) en pantalla.</td>
+                            <td><strong>Wayfinding Inmersivo:</strong> Guiar sin mapas abstractos.</td>
+                            <td class="text-red-700 bg-red-50"><strong>Seguridad:</strong> Chocar con obras.<br><strong>Privacidad:</strong> Cámaras grabando en público.</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold text-purple-900">Predicción Total</td>
+                            <td><strong>Recomendación Contextual</strong><br>Basada en tiempo/ubicación.</td>
+                            <td><strong>"Time-Boxing":</strong> Rutas para Millennials sin tiempo.</td>
+                            <td class="text-red-700 bg-red-50"><strong>Burbuja de Filtros:</strong> Sesgo de confirmación.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 1.3 CANVAS -->
+        <section id="1.3" class="section-card border-t-emerald-500">
+            <h2><span class="bg-emerald-100 text-emerald-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">1.3</span> Reframing: Lean UX Canvas</h2>
+            <div class="canvas-grid text-sm shadow-xl">
+                <div class="col-left">
+                    <div class="canvas-box box-top">
+                        <span class="bg-number">1</span>
+                        <div class="content-layer">
+                            <h4>Business Problem</h4>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+                                <li>Engagement en caída.</li>
+                                <li>Apps actuales son "bibliotecas pasivas".</li>
+                                <li>Staff saturado.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="canvas-box box-bottom">
+                        <span class="bg-number">3</span>
+                        <div class="content-layer">
+                            <h4>Users</h4>
+                            <p class="mb-2"><strong>Gen Z:</strong> Rapidez/entretenimiento.</p>
+                            <p><strong>Boomers:</strong> Accesibilidad/calma.</p>
+                            <p><strong>Millennials:</strong> Eficiencia.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-center">
+                    <div class="canvas-box h-full">
+                        <span class="bg-number">5</span>
+                        <div class="content-layer">
+                            <h4>Solutions</h4>
+                            <div class="space-y-2">
+                                <div class="bg-blue-50 p-2 rounded border border-blue-100 text-blue-800 font-semibold">Jarvis Personality Core</div>
+                                <div class="bg-purple-50 p-2 rounded border border-purple-100 text-purple-800 font-semibold">AR Wayfinding</div>
+                                <div class="bg-green-50 p-2 rounded border border-green-100 text-green-800 font-semibold">Smart Time-Boxing</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-right">
+                    <div class="canvas-box box-top">
+                        <span class="bg-number">2</span>
+                        <div class="content-layer">
+                            <h4>Outcomes</h4>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+                                <li>+20% Tiempo permanencia.</li>
+                                <li>Herramienta activa.</li>
+                                <li>-30% Consultas staff.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="canvas-box box-bottom">
+                        <span class="bg-number">4</span>
+                        <div class="content-layer">
+                            <h4>Benefits</h4>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+                                <li>Entender arte sin sentirse ignorante.</li>
+                                <li>Navegación sin estrés.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row-bottom text-sm shadow-xl mb-4">
+                <div class="bottom-box">
+                    <span class="bg-number" style="font-size:4rem; opacity:0.1;">6</span>
+                    <div class="content-layer"><h4>Hipótesis Principal</h4><p>Jarvis adaptable aumentará la interacción un 30%.</p></div>
+                </div>
+                <div class="bottom-box">
+                    <span class="bg-number" style="font-size:4rem; opacity:0.1;">7</span>
+                    <div class="content-layer"><h4>Riesgo</h4><p>Veracidad histórica y vergüenza social.</p></div>
+                </div>
+                <div class="bottom-box">
+                    <span class="bg-number" style="font-size:4rem; opacity:0.1;">8</span>
+                    <div class="content-layer"><h4>Experimentos</h4><p>Mago de Oz y Test A/B Tono.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1.4 ADC -->
+        <section id="1.4" class="section-card border-t-red-500">
+            <h2><span class="bg-red-100 text-red-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">1.4</span> Matriz ADC (6 Dimensiones)</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full data-table adc-table text-sm">
+                    <thead><tr><th class="w-1/6">Dimensión</th><th class="w-2/6">Pregunta Clave</th><th class="w-3/6">Riesgo en Jarvis</th></tr></thead>
+                    <tbody>
+                        <tr><td class="font-bold text-red-900">Accesibilidad</td><td>¿Quién no puede usarla?</td><td>Exclusión digital (móviles gama baja) y motora.</td></tr>
+                        <tr><td class="font-bold text-red-900">Diversidad</td><td>¿Usuario ideal?</td><td>Sesgo cultural occidental (humor Iron Man).</td></tr>
+                        <tr><td class="font-bold text-red-900">Género</td><td>¿Roles?</td><td>Servilismo de la IA.</td></tr>
+                        <tr><td class="font-bold text-red-900">Ética</td><td>¿Poder ejercido?</td><td>Manipulación de la verdad histórica (Alucinaciones).</td></tr>
+                        <tr><td class="font-bold text-red-900">Sostenibilidad</td><td>¿Recursos?</td><td>Huella de carbono alta por consulta IA.</td></tr>
+                        <tr><td class="font-bold text-red-900">Impacto Futuro</td><td>¿Dependencia?</td><td>Atrofia del criterio crítico propio.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 1.5 IDEAS -->
+        <section id="1.5" class="section-card border-t-indigo-500">
+            <h2><span class="bg-indigo-100 text-indigo-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">1.5</span> Ideación (10 Ideas)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-6">
+                <div class="bg-green-50 p-4 rounded border border-green-200">
+                    <h4 class="font-bold text-green-800 mb-2">🏆 Top 3 Seleccionadas</h4>
+                    <ol class="list-decimal pl-4 space-y-2 text-green-900">
+                        <li>Jarvis Context Shifter (Must)</li>
+                        <li>AR Iron-HUD (Should)</li>
+                        <li>Smart Time-Boxing (Could)</li>
+                    </ol>
+                </div>
+                <div class="bg-slate-50 p-4 rounded border border-slate-200">
+                    <h4 class="font-bold text-slate-700 mb-2">📝 Otras Ideas</h4>
+                    <ul class="list-disc pl-4 space-y-1 text-slate-600">
+                        <li>Selfie con la Obra</li>
+                        <li>Modo Detective</li>
+                        <li>Social Jarvis</li>
+                        <li>Haptic Art</li>
+                        <li>Traductor Simultáneo</li>
+                        <li>Playlist Sinestésica</li>
+                        <li>Recreación 3D en Casa</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             FASE 2: DEFINITION (ACTUALIZADA)
+             ========================================== -->
+        <div class="section-header">
+            <h2 class="text-2xl text-slate-800"><span class="phase-badge bg-blue-600">Fase 2</span> Definition & Strategy</h2>
+        </div>
+
+        <!-- 2.1 PERSONAS (EXPANDIDO) -->
+        <section id="2.1" class="section-card border-t-pink-500">
+            <h2><span class="bg-pink-100 text-pink-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">2.1</span> User Personas</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Persona 1 -->
+                <div class="persona-card shadow-lg">
+                    <div class="persona-header bg-gradient-to-r from-pink-500 to-purple-500"><div class="persona-avatar">👩🏻‍🎤</div></div>
+                    <div class="pt-12 px-6 pb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Sofía (22 años) - "The Seeker"</h3>
+                        <p class="text-sm text-gray-500 italic mb-4">Estudiante de Diseño. Vive en TikTok.</p>
+                        <div class="grid grid-cols-2 gap-4 mb-4 text-xs bg-gray-50 p-2 rounded"><div><strong>Tech:</strong> Avanzado (Nativo)</div><div><strong>Marcas:</strong> Apple, Spotify, Shein</div></div>
+                        <div class="space-y-3 text-sm border-t pt-3">
+                            <div><strong class="text-pink-600 block mb-1">Motivaciones:</strong><p class="text-gray-600">Quiere "vivir" el arte, humor rápido.</p></div>
+                            <div><strong class="text-red-600 block mb-1">Frustraciones:</strong><p class="text-gray-600">"Mucho texto", silencio solemne.</p></div>
+                        </div>
+                        <div class="mt-4 p-3 bg-red-50 text-red-800 rounded text-xs"><strong>⚠️ Riesgo:</strong> Automation Bias (Adicción).</div>
+                    </div>
+                </div>
+                <!-- Persona 2 -->
+                <div class="persona-card shadow-lg">
+                    <div class="persona-header bg-gradient-to-r from-blue-600 to-cyan-500"><div class="persona-avatar">👴🏼</div></div>
+                    <div class="pt-12 px-6 pb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Antonio (68 años) - "Lifelong Learner"</h3>
+                        <p class="text-sm text-gray-500 italic mb-4">Profesor jubilado. Curioso.</p>
+                        <div class="grid grid-cols-2 gap-4 mb-4 text-xs bg-gray-50 p-2 rounded"><div><strong>Tech:</strong> Básico (Funcional)</div><div><strong>Marcas:</strong> Samsung, Toyota, RTVE</div></div>
+                        <div class="space-y-3 text-sm border-t pt-3">
+                            <div><strong class="text-blue-600 block mb-1">Motivaciones:</strong><p class="text-gray-600">Aprender con rigor, calma.</p></div>
+                            <div><strong class="text-red-600 block mb-1">Frustraciones:</strong><p class="text-gray-600">Letra pequeña, perderse.</p></div>
+                        </div>
+                        <div class="mt-4 p-3 bg-orange-50 text-orange-800 rounded text-xs"><strong>⚠️ Riesgo:</strong> Exclusión tecnológica.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2.2 USER JOURNEYS (ESTILO VISUAL "NEWCOMER NELSON") -->
+        <section id="2.2" class="section-card border-t-orange-500">
+            <h2><span class="bg-orange-100 text-orange-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">2.2</span> User Journey Map (Estilo Visual)</h2>
+            <p class="text-slate-600 mb-6">Recorrido emocional y tecnológico para ambos arquetipos.</p>
+
+            <!-- Flow Sofía -->
+            <div class="flow-container mb-8">
+                <div class="flow-header">
+                    <div class="flow-avatar">👩🏻‍🎤</div>
+                    <div><h3 class="text-xl font-bold">Sofía (Gen Z)</h3><p class="text-sm">"Entretenme ahora"</p></div>
+                </div>
+                <div class="flow-stages">
+                    <div class="flow-stage">DESCUBRIMIENTO</div><div class="flow-stage">EXPLORACIÓN</div><div class="flow-stage">INTERACCIÓN</div><div class="flow-stage">SOCIAL</div>
+                </div>
+                <div class="flow-content">
+                    <div class="flow-wave"></div>
+                    <div class="flow-column">
+                        <div class="flow-bubble">"Uf, qué pereza leer..."</div>
+                        <div class="flow-item"><i class="fas fa-qrcode flow-icon"></i>ESCANEA QR</div>
+                        <div class="flow-risk">Riesgo: Privacidad</div>
+                    </div>
+                    <div class="flow-column">
+                        <div class="flow-bubble">"¿Dónde está lo top?"</div>
+                        <div class="flow-item"><i class="fas fa-map-marker-alt flow-icon"></i>AR WAYFINDING</div>
+                        <div class="flow-risk">Riesgo: Seguridad</div>
+                    </div>
+                    <div class="flow-column">
+                        <div class="flow-bubble">"Jaja, qué bueno."</div>
+                        <div class="flow-item"><i class="fas fa-comment-dots flow-icon"></i>JARVIS HABLA</div>
+                        <div class="flow-risk">Riesgo: Alucinación</div>
+                    </div>
+                    <div class="flow-column">
+                        <div class="flow-bubble">"A Stories directo."</div>
+                        <div class="flow-item"><i class="fas fa-share-alt flow-icon"></i>COMPARTE CLIP</div>
+                        <div class="flow-risk">Riesgo: Adicción</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flow Antonio -->
+            <div class="flow-container bg-emerald-50 border-emerald-900">
+                <div class="flow-header">
+                    <div class="flow-avatar bg-emerald-200">👴🏼</div>
+                    <div><h3 class="text-xl font-bold">Antonio (Boomer)</h3><p class="text-sm">"Guíame despacio"</p></div>
+                </div>
+                <div class="flow-stages">
+                    <div class="flow-stage bg-emerald-700">ENTRADA</div><div class="flow-stage bg-emerald-700">ORIENTACIÓN</div><div class="flow-stage bg-emerald-700">CONSUMO</div><div class="flow-stage bg-emerald-700">SALIDA</div>
+                </div>
+                <div class="flow-content bg-emerald-100">
+                    <div class="flow-wave bg-emerald-900"></div>
+                    <div class="flow-column border-emerald-900">
+                        <div class="flow-bubble border-emerald-900">"No veo el mapa..."</div>
+                        <div class="flow-item border-emerald-900"><i class="fas fa-glasses flow-icon"></i>TEXTO GRANDE</div>
+                    </div>
+                    <div class="flow-column border-emerald-900">
+                        <div class="flow-bubble border-emerald-900">"Llévame a Goya."</div>
+                        <div class="flow-item border-emerald-900"><i class="fas fa-microphone flow-icon"></i>COMANDO VOZ</div>
+                    </div>
+                    <div class="flow-column border-emerald-900">
+                        <div class="flow-bubble border-emerald-900">"Qué interesante."</div>
+                        <div class="flow-item border-emerald-900"><i class="fas fa-volume-up flow-icon"></i>NARRACIÓN</div>
+                    </div>
+                    <div class="flow-column border-emerald-900">
+                        <div class="flow-bubble border-emerald-900">"Al baño y a casa."</div>
+                        <div class="flow-item border-emerald-900"><i class="fas fa-sign-out-alt flow-icon"></i>SALIDA</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2.3 REQUISITOS (TABLA) -->
+        <section id="2.3" class="section-card border-t-cyan-500">
+            <h2><span class="bg-cyan-100 text-cyan-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">2.3</span> Requisitos UX Detallados</h2>
+            <div class="overflow-x-auto mt-6">
+                <table class="w-full data-table text-sm">
+                    <thead><tr><th class="w-16">ID</th><th class="w-32">Tipo</th><th>Descripción</th><th>Justificación</th></tr></thead>
+                    <tbody>
+                        <tr><td class="font-mono text-xs">RF-01</td><td class="text-blue-600 font-bold">Funcional</td><td>Cambio de tono (Académico/Sarcástico).</td><td>Adaptación generacional.</td></tr>
+                        <tr><td class="font-mono text-xs">RF-02</td><td class="text-blue-600 font-bold">Funcional</td><td>Escaneo obras (Cámara).</td><td>Evitar búsqueda manual.</td></tr>
+                        <tr><td class="font-mono text-xs">RF-03</td><td class="text-blue-600 font-bold">Funcional</td><td>Input Voz (Speech-to-Text).</td><td>Accesibilidad.</td></tr>
+                        <tr><td class="font-mono text-xs">RNF-01</td><td class="text-green-600 font-bold">No Funcional</td><td>Latencia < 2s.</td><td>Ilusión conversacional.</td></tr>
+                        <tr><td class="font-mono text-xs">RNF-02</td><td class="text-green-600 font-bold">No Funcional</td><td>WCAG 2.1 AA.</td><td>Inclusión Boomers.</td></tr>
+                        <tr><td class="font-mono text-xs">RET-01</td><td class="text-red-600 font-bold">Ético</td><td>Aviso "Generado por IA".</td><td>Transparencia.</td></tr>
+                        <tr><td class="font-mono text-xs">RET-02</td><td class="text-red-600 font-bold">Ético</td><td>No almacenar voz.</td><td>Privacidad.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2.4 MoSCoW (DETALLADO) -->
+        <section id="2.4" class="section-card border-t-cyan-500">
+            <h2><span class="bg-cyan-100 text-cyan-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">2.4</span> Priorización MoSCoW</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div class="border border-green-200 rounded-lg p-4 bg-green-50"><h3 class="text-green-800 font-bold mb-2">MUST HAVE (Crítico)</h3><ul class="list-disc pl-5 text-sm text-green-900"><li>Selector Personalidad</li><li>Escaneo Cámara</li><li>Voz Bidireccional</li><li>Grounding Base Datos</li><li>Accesibilidad WCAG</li></ul></div>
+                <div class="border border-yellow-200 rounded-lg p-4 bg-yellow-50"><h3 class="text-yellow-800 font-bold mb-2">SHOULD HAVE (Importante)</h3><ul class="list-disc pl-5 text-sm text-yellow-900"><li>Wayfinding AR</li><li>Time-boxing</li><li>Subtítulos</li><li>Modo Offline</li></ul></div>
+                <div class="border border-blue-200 rounded-lg p-4 bg-blue-50"><h3 class="text-blue-800 font-bold mb-2">COULD HAVE (Deseable)</h3><ul class="list-disc pl-5 text-sm text-blue-900"><li>Gamificación</li><li>Social Share</li><li>Avatar 3D</li></ul></div>
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50 opacity-75"><h3 class="text-gray-800 font-bold mb-2">WON'T HAVE (Fuera Alcance)</h3><ul class="list-disc pl-5 text-sm text-gray-700"><li>Gafas AR (Hardware)</li><li>Hologramas Reales</li><li>Compra Entradas</li></ul></div>
+            </div>
+        </section>
+
+        <!-- 2.5 USER WIREFLOW -->
+        <section id="2.5" class="section-card border-t-indigo-500">
+            <h2><span class="bg-indigo-100 text-indigo-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">2.5</span> User Wireflow (Happy Path)</h2>
+            <div class="bg-slate-50 p-6 rounded-lg border border-slate-200 overflow-x-auto shadow-inner">
+                <div class="mermaid">
+                    graph LR
+                    classDef screen fill:#ffffff,stroke:#333,stroke-width:2px,rx:5,ry:5,text-align:left;
+                    
+                    Screen1["📱 <b>SPLASH / QR</b><br/>------------------<br/>[ IMG: Logo ]<br/>[ Btn: Escanear ]<br/>[ Txt: Bienvenido ]"]:::screen
+                    Screen2["📱 <b>ONBOARDING</b><br/>------------------<br/>[ Txt: ¿Quién eres? ]<br/>[ Btn: Serio ]<br/>[ Btn: Iron Man ]"]:::screen
+                    Screen3["📱 <b>CÁMARA AR</b><br/>------------------<br/>[ View: Camera ]<br/>[ Overlay: Flechas ]<br/>[ Btn: Escanear ]"]:::screen
+                    Screen4["📱 <b>DETALLE OBRA</b><br/>------------------<br/>[ Img: Cuadro ]<br/>[ Audio: Play ]<br/>[ Mic: Preguntar ]"]:::screen
+                    
+                    Screen1 -->|Usuario Escanea| Screen2
+                    Screen2 -->|Elige Tono| Screen3
+                    Screen3 -->|Detecta Obra| Screen4
+                    Screen4 -->|Vuelve| Screen3
+                </div>
+            </div>
+        </section>
+
+        <!-- 2.6 EVALUACIÓN (HEART + ADC) -->
+        <section id="2.6" class="section-card border-t-red-500">
+            <h2><span class="bg-red-100 text-red-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">2.6</span> Plan de Evaluación (HEART & ADC)</h2>
+            
+            <!-- HEART Table -->
+            <div class="overflow-x-auto mb-6">
+                <table class="w-full data-table text-sm">
+                    <thead><tr><th>Categoría</th><th>Goal (Objetivo)</th><th>Signal (Señal)</th><th>Metric (KPI)</th></tr></thead>
+                    <tbody>
+                        <tr><td class="font-bold text-blue-600">HAPPINESS</td><td>Disfrutar personalidad.</td><td>Ratings positivos.</td><td><strong>CSAT > 4.5</strong></td></tr>
+                        <tr><td class="font-bold text-blue-600">ENGAGEMENT</td><td>Conversación larga.</td><td>Tiempo escucha.</td><td><strong>> 45s / obra</strong></td></tr>
+                        <tr><td class="font-bold text-blue-600">ADOPTION</td><td>Nuevos usan AR.</td><td>Clic en Cámara.</td><td><strong>> 40%</strong></td></tr>
+                        <tr><td class="font-bold text-blue-600">RETENTION</td><td>Repetir experiencia.</td><td>Escaneos múltiples.</td><td><strong>> 3 Obras/Visita</strong></td></tr>
+                        <tr><td class="font-bold text-blue-600">TASK SUCCESS</td><td>Entendimiento IA.</td><td>Baja repetición voz.</td><td><strong>Error < 5%</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ADC Checklist -->
+            <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-600">
+                <h4 class="font-bold text-red-900 mb-2">⚖️ Checklist Ético (ADC)</h4>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-red-800">
+                    <li><i class="fas fa-check-square mr-2"></i> ¿La IA avisa si no sabe la respuesta?</li>
+                    <li><i class="fas fa-check-square mr-2"></i> ¿El modo AR es seguro al caminar?</li>
+                    <li><i class="fas fa-check-square mr-2"></i> ¿Funciona sin internet (Offline)?</li>
+                    <li><i class="fas fa-check-square mr-2"></i> ¿Se borran los datos de voz al salir?</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             FASE 3: PROTOTIPADO (NUEVO - SEMANA 2)
+             ========================================== -->
+        
+        <div class="section-header">
+            <h2 class="text-2xl text-slate-800"><span class="phase-badge bg-indigo-600">Fase 3</span> Prototipado & MVP (Semana 2)</h2>
+        </div>
+
+        <!-- 3.1 CONSTRUIR EL MVP (MUCHO MÁS DESARROLLADO) -->
+        <section id="3.1" class="section-card border-t-indigo-500">
+            <h2><span class="bg-indigo-100 text-indigo-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">3.1</span> Arquitectura Técnica del MVP</h2>
+            <p class="text-slate-600 mb-6">Especificación técnica detallada integrando Realidad, Simulación FuturUX y DesignOps.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Stack Real -->
+                <div class="tech-box">
+                    <span class="tech-label">Capa 1: Tecnología Real</span>
+                    <h4 class="font-bold text-white mb-2">Frontend & Core</h4>
+                    <ul class="list-disc pl-4 text-sm text-gray-300 space-y-1">
+                        <li><strong>Framework:</strong> React (Web App / PWA).</li>
+                        <li><strong>AR Engine:</strong> 8th Wall (WebAR sin descarga).</li>
+                        <li><strong>Voice Input:</strong> Web Speech API (Nativa).</li>
+                        <li><strong>Backend:</strong> Firebase (Auth anónimo + DB).</li>
+                    </ul>
+                </div>
+                <!-- Simulación FuturUX -->
+                <div class="tech-box">
+                    <span class="tech-label">Capa 2: Simulación FuturUX</span>
+                    <h4 class="font-bold text-white mb-2">Jarvis "Soul"</h4>
+                    <ul class="list-disc pl-4 text-sm text-gray-300 space-y-1">
+                        <li><strong>Brain:</strong> OpenAI GPT-4o (API).</li>
+                        <li><strong>Voice Output:</strong> ElevenLabs (TTS Neuronal).</li>
+                        <li><strong>Prompt System:</strong> "Actúa como Jarvis, sé sarcástico pero educativo".</li>
+                        <li><strong>Context:</strong> JSON inyectado con datos de la obra.</li>
+                    </ul>
+                </div>
+                <!-- Capa Ética & Ops -->
+                <div class="tech-box">
+                    <span class="tech-label">Capa 3: Ethics & Ops</span>
+                    <h4 class="font-bold text-white mb-2">Seguridad & Diseño</h4>
+                    <ul class="list-disc pl-4 text-sm text-gray-300 space-y-1">
+                        <li><strong>Safety Layer:</strong> Filtro de alucinaciones (Grounding).</li>
+                        <li><strong>DesignOps:</strong> Tokens de diseño (Colores Stark).</li>
+                        <li><strong>A11y:</strong> Soporte total Screen Readers.</li>
+                        <li><strong>Privacy:</strong> No-logs policy en audios.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tabla Detalle Funcional -->
+            <div class="overflow-x-auto border border-gray-200 rounded-lg">
+                <table class="w-full data-table text-sm">
+                    <thead>
+                        <tr>
+                            <th>Feature (Must)</th>
+                            <th>Implementación Técnica</th>
+                            <th>Señal Ética (ADC)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="font-bold">Escaneo Universal</td>
+                            <td>Detección QR + Computer Vision (TensorFlow.js) para match de imagen.</td>
+                            <td>Permiso de cámara explícito y temporal.</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">Tone Shifter</td>
+                            <td>Parámetro `temperature` y `system_prompt` dinámico en llamada API.</td>
+                            <td>Aviso: "Respuesta generada por IA (Puede contener errores)".</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">Accesibilidad Total</td>
+                            <td>Contraste 4.5:1 (WCAG AA), etiquetas ARIA en botones AR.</td>
+                            <td>Modo "Solo Audio" para invidentes.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3.2 MICROINTERACCIONES (ESQUEMA NN/G TRIGGER-RULES-FEEDBACK-LOOP) -->
+        <section id="3.2" class="section-card border-t-teal-500">
+            <h2><span class="bg-teal-100 text-teal-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">3.2</span> Diseño de Microinteracciones (NN/g Model)</h2>
+            <p class="text-slate-600 mb-6">Desglose de la interacción clave: <strong>"Consultar una Obra con Jarvis"</strong>.</p>
+
+            <div class="micro-schema">
+                <!-- Trigger -->
+                <div class="micro-node border-l-4 border-blue-500">
+                    <i class="fas fa-fingerprint text-blue-500 text-2xl mb-2"></i>
+                    <h4>1. Trigger</h4>
+                    <p><strong>Manual:</strong> Usuario pulsa botón "Escanear".</p>
+                    <p class="text-xs mt-2 text-gray-400">Contexto: Frente al cuadro.</p>
+                    <i class="fas fa-arrow-right arrow-right"></i>
+                </div>
+
+                <!-- Rules -->
+                <div class="micro-node border-l-4 border-purple-500">
+                    <i class="fas fa-cogs text-purple-500 text-2xl mb-2"></i>
+                    <h4>2. Rules</h4>
+                    <p>1. ¿Cámara activa?<br>2. ¿Obra reconocida > 80% confianza?<br>3. ¿Hay conexión API?</p>
+                    <i class="fas fa-arrow-right arrow-right"></i>
+                </div>
+
+                <!-- Feedback -->
+                <div class="micro-node border-l-4 border-green-500">
+                    <i class="fas fa-bell text-green-500 text-2xl mb-2"></i>
+                    <h4>3. Feedback</h4>
+                    <p><strong>Visual:</strong> Marco verde sobre obra.<br><strong>Haptic:</strong> Vibración corta.<br><strong>Audio:</strong> "Ding" tecnológico.</p>
+                    <i class="fas fa-arrow-right arrow-right"></i>
+                </div>
+
+                <!-- Loops & Modes -->
+                <div class="micro-node border-l-4 border-orange-500">
+                    <i class="fas fa-sync-alt text-orange-500 text-2xl mb-2"></i>
+                    <h4>4. Loops & Modes</h4>
+                    <p><strong>Loop:</strong> Mostrar tarjeta info.<br><strong>Mode:</strong> Entrar en modo "Conversación Activa".</p>
+                </div>
+            </div>
+
+            <div class="mt-6 bg-teal-50 p-4 rounded border border-teal-200 text-sm text-teal-900">
+                <strong>Principios aplicados:</strong> Feedback inmediato (< 0.1s), prevención de errores (si no reconoce, sugiere ángulo), y consistencia visual (estilo Iron Man HUD).
+            </div>
+        </section>
+
+        <!-- 3.3 ITERACIÓN -->
+        <section id="3.3" class="section-card border-t-pink-500">
+            <h2><span class="bg-pink-100 text-pink-700 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">3.3</span> Iteración con Feedback</h2>
+            <p class="text-slate-600 mb-6">Resultados del test interno y correcciones aplicadas al prototipo.</p>
+
+            <div class="overflow-x-auto border border-gray-200 rounded-lg">
+                <table class="w-full data-table text-sm">
+                    <thead>
+                        <tr>
+                            <th>Hipótesis / Problema</th>
+                            <th>Validación (Test Interno)</th>
+                            <th>Acción Correctiva (Iteración)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>"El tono sarcástico engancha a todos".</td>
+                            <td class="text-red-600 font-bold">FALLIDA</td>
+                            <td>A los usuarios mayores les pareció grosero. <strong>Corrección:</strong> El tono por defecto será "Neutro", el sarcasmo será "Opt-in" (el usuario debe activarlo).</td>
+                        </tr>
+                        <tr>
+                            <td>"El botón de escaneo es intuitivo".</td>
+                            <td class="text-green-600 font-bold">VALIDADA</td>
+                            <td>El 100% de usuarios supo cómo activar la cámara gracias al icono universal.</td>
+                        </tr>
+                        <tr>
+                            <td>"La gente sabe que habla con una IA".</td>
+                            <td class="text-orange-600 font-bold">PARCIAL</td>
+                            <td>Algunos pensaban que era una grabación humana. <strong>Corrección (Ética):</strong> Añadir icono de robot 🤖 y texto "IA Generativa" visible.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="text-center text-slate-400 py-12 border-t border-slate-200 mt-12">
+            <p class="font-semibold text-slate-500">Proyecto Jarvis Museum Guide</p>
+            <p class="text-xs mt-2">Sprint 1 (Discovery) + Sprint 2 (Definition) + Sprint 3 (Prototyping) Completados</p>
+        </footer>
+
+    </main>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { useMaxWidth: true, htmlLabels: true } });
+    </script>
+</body>
+</html>
